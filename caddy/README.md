@@ -6,7 +6,7 @@ The existing Windows Caddy service owns ports 80 and 443. Its executable is
 
 | URL | Application |
 | --- | --- |
-| `https://wtf.imac.lan` | The existing static `D:\WTF\Dev` workspace |
+| `https://wtf.imac.lan` | The static `D:\TF\Dev` workspace |
 | `http://localhost` and `http://127.0.0.1` | The existing WTF development root |
 
 The user authorized private LAN access without a separate login. HTTPS routes
