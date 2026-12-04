@@ -6,10 +6,15 @@ fi
 
 set -euo pipefail
 
+if (( $# > 1 )) || [[ "${1:-}" != '' && "${1:-}" != '--keepalive' ]]; then
+	printf 'Usage: %s [--keepalive]\n' "$0" >&2
+	exit 2
+fi
+
 ORG="elhaus-labs"
 LOG_FILE="/var/log/ensure-org-runners.log"
 LOCK_FILE="/var/lock/ensure-org-runners.lock"
-SCRIPT_VERSION="2026-02-28.4"
+SCRIPT_VERSION="2026-12-04.1"
 BOOTSTRAP_LOG="/mnt/c/scripts/logs/ensure-org-runners-wsl-bootstrap.log"
 
 mkdir -p "$(dirname "$BOOTSTRAP_LOG")" 2>/dev/null || true
@@ -378,13 +383,23 @@ print(token)
 
 runner_listener_running() {
 	local runner_root="$1"
-	local expected="${runner_root}/bin/Runner.Listener"
-	ps -eo args= | grep -F -- "$expected" | grep -v -F -- "grep" >/dev/null 2>&1
+	ps -eo comm=,args= | awk -v root="${runner_root}/" '
+		$1 == "Runner.Listener" && index($2, root) == 1 {
+			executable = substr($2, length(root) + 1)
+			if (executable ~ /^bin(\.[0-9]+)*\/Runner\.Listener$/) found = 1
+		}
+		END { exit !found }
+	'
 }
 
 ensure_runner_started() {
 	local runner_name="$1"
 	local runner_root="$2"
+
+	if runner_listener_running "$runner_root"; then
+		log "Runner '${runner_name}': listener is already running."
+		return 0
+	fi
 
 	local svc_sh="${runner_root}/svc.sh"
 	if [[ -f "$svc_sh" ]]; then
@@ -409,7 +424,10 @@ ensure_runner_started() {
 
 	local run_sh="${runner_root}/run.sh"
 	if [[ -f "$run_sh" ]]; then
-		nohup bash "$run_sh" >>"$LOG_FILE" 2>&1 &
+		if runner_listener_running "$runner_root"; then
+			return 0
+		fi
+		nohup bash "$run_sh" >>"$LOG_FILE" 2>&1 9>&- &
 		sleep 2
 		if runner_listener_running "$runner_root"; then
 			log "Runner '${runner_name}': started via run.sh fallback."
@@ -523,4 +541,9 @@ if (( overall_status != 0 )); then
 fi
 
 log "Done."
+if [[ "${1:-}" == '--keepalive' ]]; then
+	log "Keeping the WSL runner distribution active."
+	exec 9>&-
+	exec sleep infinity
+fi
 exit 0

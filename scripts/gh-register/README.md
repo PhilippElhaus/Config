@@ -24,7 +24,8 @@ Each runner directory must already exist and contain runner files (`config.cmd` 
 - `install.sh` (WSL):
   - Same reconciliation logic for Linux runners
   - Auto-loads `GITHUB_PAT` from env, `/etc/profile.d/github_pat.sh`, or `/etc/environment`
-  - Starts runner via `svc.sh`, fallback `run.sh`
+  - Keeps the existing listener when it already serves the runner directory
+  - Starts the runner with `svc.sh`, with `run.sh` as the fallback
 
 ## Required PAT
 
@@ -51,8 +52,11 @@ Fine-grained PAT for org `elhaus-labs` with:
 4. Scheduled tasks:
    - Windows task (On startup, user `SYSTEM`):
      - `powershell.exe -NoProfile -ExecutionPolicy Bypass -File C:\scripts\ensure-org-runners.ps1`
-   - WSL task (On startup):
-     - `wsl.exe -d Ubuntu-24.04 -- bash -lc '/usr/local/bin/ensure-org-runners.sh'`
+   - WSL task (On startup, under the Windows account that owns `Ubuntu-24.04`):
+     - `wsl.exe -d Ubuntu-24.04 -- /usr/local/bin/ensure-org-runners.sh --keepalive`
+     - Set the execution time limit to unlimited. The foreground command keeps
+       WSL running after reconciliation. Set the multiple-instance policy to
+       `IgnoreNew`.
 
 ## Logs
 
@@ -60,9 +64,14 @@ Fine-grained PAT for org `elhaus-labs` with:
 - WSL runtime log: `/var/log/ensure-org-runners.log` (fallback `/tmp/ensure-org-runners.log`)
 - WSL bootstrap trace: `C:\scripts\logs\ensure-org-runners-wsl-bootstrap.log`
 
+If the GitHub runner log reports a session conflict, compare the live listeners
+with the runner directories above. Check the systemd unit's working directory
+before repairing its service. Let active jobs finish before stopping a listener.
+
 ## Quick Verification
 
 - Reboot host
 - Confirm logs show script version/startup lines
+- Confirm the WSL scheduled task stays `Running` after reconciliation
 - Confirm runners are online in org settings
 - Reboot again and verify no duplicate runners are created
