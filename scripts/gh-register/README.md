@@ -53,10 +53,11 @@ Fine-grained PAT for org `elhaus-labs` with:
    - Windows task (On startup, user `SYSTEM`):
      - `powershell.exe -NoProfile -ExecutionPolicy Bypass -File C:\scripts\ensure-org-runners.ps1`
    - WSL task (On startup, under the Windows account that owns `Ubuntu-24.04`):
-     - `wsl.exe -d Ubuntu-24.04 -- /usr/local/bin/ensure-org-runners.sh --keepalive`
+     - `wsl.exe -d Ubuntu-24.04 -- /usr/local/bin/ensure-org-runners.sh`
      - Set the execution time limit to unlimited. The foreground command keeps
        WSL running after reconciliation. Set the multiple-instance policy to
        `IgnoreNew`.
+   - To reconcile once from an already running WSL session, pass `--once`.
 
 ## Logs
 
