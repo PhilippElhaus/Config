@@ -6,14 +6,14 @@ The existing Windows Caddy service owns ports 80 and 443. Its executable is
 
 | URL | Application |
 | --- | --- |
-| `https://wtf.imac.lan` | The static `D:\TF\Dev` workspace |
-| `http://localhost` and `http://127.0.0.1` | The existing WTF development root |
+| `https://tf.imac.lan` | The static `D:\TF\Dev` workspace |
+| `http://localhost` and `http://127.0.0.1` | The existing Fractal development root |
 
 The user authorized private LAN access without a separate login. HTTPS routes
 reject clients outside private address ranges. Cezar was retired on October 4.
 The Caddy admin API remains loopback-only.
 
-Gateway owns the WTF DNS record at `10.0.0.30`. Server owns the Step CA at
+Gateway owns the Fractal DNS record at `10.0.0.30`. Server owns the Step CA at
 `https://ca.lan:8443/acme/acme/directory`. The public root certificate is copied
 from the existing `Z:\Certs\Elhaus-LAN-RootCA.cer` into
 `C:\Caddy\pki\Elhaus-LAN-RootCA.crt` after fingerprint verification. Private
@@ -28,7 +28,7 @@ live path, then use `caddy reload --config C:\Caddy\Caddyfile --adapter caddyfil
 Preserve the existing Windows service and its storage. Allow inbound TCP 80
 and 443 only from private LAN clients when a firewall rule is needed.
 
-Check DNS, HTTP redirects, WTF HTTPS with normal certificate validation,
+Check DNS, HTTP redirects, Fractal HTTPS with normal certificate validation,
 and the original localhost route. Server and Gateway must be available for
 certificate issuance and renewal. The existing Caddy service starts with Windows.
 

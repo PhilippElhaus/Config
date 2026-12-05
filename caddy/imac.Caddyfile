@@ -24,7 +24,7 @@ http://localhost:80, http://127.0.0.1:80 {
 	file_server
 }
 
-wtf.imac.lan {
+tf.imac.lan {
 	import lan_only
 	import step_ca_tls
 	root * D:/TF/Dev
