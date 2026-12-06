@@ -1,5 +1,8 @@
 {
 	email fil@philipp-elhaus.de
+	storage file_system {
+		root C:/ProgramData/Elhaus/Caddy-PQC/data
+	}
 	servers {
 		protocols h1 h2
 	}
@@ -12,9 +15,13 @@
 
 (step_ca_tls) {
 	tls {
+		protocols tls1.3
+		curves x25519mlkem768
+		key_type mldsa65
 		issuer acme {
-			dir https://ca.lan:8443/acme/acme/directory
-			trusted_roots C:/Caddy/pki/Elhaus-LAN-RootCA.crt
+			dir https://ca.lan:8443/acme/acme-pqc/directory
+			account_key_type mldsa65
+			trusted_roots C:/ProgramData/Elhaus/Caddy-PQC/pki/Elhaus-LAN-PQC-RootCA.crt
 		}
 	}
 }
