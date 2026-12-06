@@ -3,6 +3,9 @@
 	storage file_system {
 		root C:/ProgramData/Elhaus/Caddy-PQC/data
 	}
+	log {
+		output file C:/ProgramData/Elhaus/Caddy-PQC/caddy.log
+	}
 	servers {
 		protocols h1 h2
 	}
@@ -22,6 +25,7 @@
 			dir https://ca.lan:8443/acme/acme-pqc/directory
 			account_key_type mldsa65
 			trusted_roots C:/ProgramData/Elhaus/Caddy-PQC/pki/Elhaus-LAN-PQC-RootCA.crt
+			disable_tlsalpn_challenge
 		}
 	}
 }

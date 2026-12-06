@@ -2,7 +2,8 @@
 param(
     [Parameter(Mandatory)][string]$CaddyBinary,
     [Parameter(Mandatory)][ValidatePattern('^[0-9a-fA-F]{64}$')][string]$BinarySha256,
-    [Parameter(Mandatory)][string]$RootCertificate
+    [Parameter(Mandatory)][string]$RootCertificate,
+    [switch]$Retry
 )
 
 $ErrorActionPreference = 'Stop'
@@ -35,7 +36,24 @@ foreach ($directory in @($programData, $parent)) {
         throw 'Refuse a linked installation path.'
     }
 }
-if (Test-Path -LiteralPath $root) { throw 'Preserve the existing PQC path before a retry.' }
+if (Test-Path -LiteralPath $root) {
+    if (-not $Retry -or ((Get-Item -LiteralPath $root -Force).Attributes -band [IO.FileAttributes]::ReparsePoint)) {
+        throw 'Preserve the existing PQC path before a retry.'
+    }
+    $priorExe = Join-Path $root 'caddy.exe'
+    if ((Get-FileHash -LiteralPath $priorExe -Algorithm SHA256).Hash -ne $BinarySha256) {
+        throw 'The prior staged installation was not created by this cutover.'
+    }
+    $retained = Join-Path $parent ('Caddy-PQC-held-' + [Guid]::NewGuid().ToString('N'))
+    $sourcePath = (Resolve-Path -LiteralPath $root).Path
+    $parentPath = (Resolve-Path -LiteralPath $parent).Path
+    if ($sourcePath -ne (Join-Path $parentPath 'Caddy-PQC') -or
+        [IO.Path]::GetDirectoryName($retained) -ne $parentPath) {
+        throw 'Unexpected prior installation path.'
+    }
+    Move-Item -LiteralPath $sourcePath -Destination $retained
+    Write-Output "Retained the stopped candidate at $retained."
+}
 New-Item -Path $root -ItemType Directory | Out-Null
 $acl = [Security.AccessControl.DirectorySecurity]::new()
 $acl.SetAccessRuleProtection($true, $false)
@@ -85,7 +103,15 @@ try {
         if ($status -eq '200') { break }
         Start-Sleep -Seconds 2
     } while ([DateTime]::UtcNow -lt $deadline)
-    if ($status -ne '200') { throw 'The new Fractal route failed normal Windows TLS validation.' }
+    if ($status -ne '200') {
+        & $curl -sS --noproxy '*' --max-time 5 -o NUL -w '%{http_code}' 'https://tf.imac.lan/'
+        $log = Join-Path $root 'caddy.log'
+        if (Test-Path -LiteralPath $log) {
+            Get-Content -LiteralPath $log -Tail 18 |
+                ForEach-Object { $_ -replace '/(account|challenge|order|authz|finalize)/[A-Za-z0-9_-]+', '/$1/[redacted]' }
+        }
+        throw 'The new Fractal route failed normal Windows TLS validation.'
+    }
     if ((Get-Status 'http://127.0.0.1/') -ne $localhost) { throw 'The localhost route changed.' }
     Write-Output 'The original Caddy service serves the verified Fractal HTTPS route and the unchanged localhost route.'
 } catch {
