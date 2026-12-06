@@ -29,8 +29,13 @@ existing service. Do not start a parallel production service.
 
 Run `install_pqc.ps1` from the configuration directory with the reviewed
 Windows binary, its SHA-256 from the build receipt, and the public root
-export. The script verifies the Windows trust path and the localhost route.
-It restores the original service command if either check fails.
+export. PowerShell's `Invoke-WebRequest` verifies the Windows trust path.
+The system `curl.exe` cannot extract the new chain in this Windows build.
+The script also verifies the localhost route.
+It adds an executable-specific TCP 80 and 443 firewall rule for the three
+trusted IPv4 LAN subnets. The old executable's allow rule does not apply to
+the replacement. The script restores the original service command and
+removes the candidate firewall rule if either check fails.
 
 Check DNS, HTTP redirects, Fractal HTTPS with normal certificate validation,
 and the original localhost route. Server and Gateway must be available for

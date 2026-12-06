@@ -90,21 +90,37 @@ function Get-Status([string]$Url) {
     if ($LASTEXITCODE) { return '000' }
     return $value
 }
+function Get-TrustedStatus([string]$Url) {
+    (Invoke-WebRequest -Uri $Url -NoProxy -TimeoutSec 5 -MaximumRedirection 0).StatusCode
+}
 $localhost = Get-Status 'http://127.0.0.1/'
 if ($localhost -eq '000') { throw 'The original localhost route is unavailable.' }
+$firewallRule = 'Elhaus-Caddy-PQC-TrustedLAN'
+if (Get-NetFirewallRule -Name $firewallRule -ErrorAction SilentlyContinue) {
+    throw 'Preserve the existing candidate firewall rule before a retry.'
+}
+$firewallCreated = $false
 $changed = $false
 try {
+    New-NetFirewallRule -Name $firewallRule -DisplayName 'Elhaus Caddy PQC from trusted LAN' `
+        -Direction Inbound -Action Allow -Enabled True -Profile Any -Program $exe `
+        -Protocol TCP -LocalPort 80,443 -RemoteAddress '10.0.0.0/24','172.16.0.0/24','192.168.0.0/24' |
+        Out-Null
+    $firewallCreated = $true
     Set-ImagePath ('"{0}" run --config "{1}" --adapter caddyfile' -f $exe, $cfg)
     $changed = $true
     Restart-Service -Name caddy -ErrorAction Stop
     $deadline = [DateTime]::UtcNow.AddSeconds(70)
+    $probeFailure = $null
     do {
-        $status = Get-Status 'https://tf.imac.lan/'
-        if ($status -eq '200') { break }
+        try {
+            $status = Get-TrustedStatus 'https://tf.imac.lan/'
+            if ($status -eq 200) { break }
+        } catch { $probeFailure = $_.Exception.Message }
         Start-Sleep -Seconds 2
     } while ([DateTime]::UtcNow -lt $deadline)
-    if ($status -ne '200') {
-        & $curl -sS --noproxy '*' --max-time 5 -o NUL -w '%{http_code}' 'https://tf.imac.lan/'
+    if ($status -ne 200) {
+        if ($probeFailure) { Write-Output $probeFailure }
         $log = Join-Path $root 'caddy.log'
         if (Test-Path -LiteralPath $log) {
             Get-Content -LiteralPath $log -Tail 18 |
@@ -115,11 +131,15 @@ try {
     if ((Get-Status 'http://127.0.0.1/') -ne $localhost) { throw 'The localhost route changed.' }
     Write-Output 'The original Caddy service serves the verified Fractal HTTPS route and the unchanged localhost route.'
 } catch {
-    if ($changed) {
-        Set-ImagePath $original
-        if ((Get-Service -Name caddy).Status -eq 'Stopped') { Start-Service -Name caddy }
-        else { Restart-Service -Name caddy }
-        if ((Get-Status 'http://127.0.0.1/') -ne $localhost) { throw 'Original service restoration failed.' }
+    try {
+        if ($changed) {
+            Set-ImagePath $original
+            if ((Get-Service -Name caddy).Status -eq 'Stopped') { Start-Service -Name caddy }
+            else { Restart-Service -Name caddy }
+            if ((Get-Status 'http://127.0.0.1/') -ne $localhost) { throw 'Original service restoration failed.' }
+        }
+    } finally {
+        if ($firewallCreated) { Remove-NetFirewallRule -Name $firewallRule }
     }
     throw
 }
