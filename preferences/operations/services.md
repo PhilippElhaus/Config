@@ -11,3 +11,6 @@
 - For host or service changes with shared impact, inspect the current
   state and use a dry run where available. Keep a recovery path and
   check service health after applying the change.
+- Automate routine updates within the target's release-age policy.
+  Document the waiting period in the owning project. Verify the updated
+  service and retain a way to restore the previous version.
