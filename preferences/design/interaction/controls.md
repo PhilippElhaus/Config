@@ -8,6 +8,11 @@
   point for each filter or action.
 - Use a context menu for occasional actions on a row or item. Make the
   action's scope clear. Ask for confirmation before permanent deletion.
+- In an editor where I review several changes together, stage them in
+  one draft. Make pending edits and removals visible. Provide one Save
+  action to apply the draft and one Reset action to return to the last
+  saved state. Let me undo a pending removal. Keep immediate actions
+  such as refresh available independently.
 - Keep dropdowns steady while I move from the trigger to the options.
   Support arrow-key navigation and keep important controls reachable
   when the panel narrows.
