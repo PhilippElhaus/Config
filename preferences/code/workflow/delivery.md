@@ -9,3 +9,6 @@
 - When deployment is in scope, follow the pipeline through completion.
   Check the expected revision or artifact at the authorized target and
   run a smoke check through its normal entry point.
+- When work pauses, put the remaining work first in the continuation
+  note. Save it in the workspace's designated persistent handoff
+  location and give me a direct link.

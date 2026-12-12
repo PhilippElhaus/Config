@@ -11,3 +11,7 @@
 - Say what was verified. Name the revision or environment when it
   affects the conclusion. State any unverified step and the next action
   or blocker.
+- For an audit, give the finding, the recommended change, and its
+  practical benefit. For completed work, give the result, what you
+  verified, and anything still open. Include measured savings when
+  available. Include other checklist details when they affect the outcome.
