@@ -6,9 +6,8 @@
   worktree for feature branches. If you use the canonical checkout for a
   feature, return it to `main` and sync it with `origin/main` as soon as
   the work is pushed and ready for review.
-- Keep the canonical checkout in place. Put extra worktrees under the
-  repository's ignored `.worktrees/<task>/` directory by default. Check
-  for an existing task worktree before creating one and preserve
+- Put temporary worktrees in the location approved by the workspace.
+  Check for an existing task worktree before creating one. Preserve
   unrelated work.
 - After the pull request merges, fetch from `origin`, fast-forward local
   `main`, and verify that both point to the same commit. Preserve
