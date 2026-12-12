@@ -10,7 +10,7 @@ The existing Windows `caddy` service owns ports 80 and 443.
 | `http://localhost` and `http://127.0.0.1` | The existing Fractal development root |
 
 The user authorized private LAN access without a separate login. HTTPS routes
-reject clients outside private address ranges. Cezar was retired on October 4.
+reject clients outside private address ranges.
 The Caddy admin API remains loopback-only.
 
 Gateway owns the Fractal DNS record at `10.0.0.30`. Server owns Step CA at
