@@ -5,6 +5,19 @@ $tokens = $null
 $parseErrors = $null
 $ast = [Management.Automation.Language.Parser]::ParseFile($source, [ref]$tokens, [ref]$parseErrors)
 if ($parseErrors.Count) { throw 'RAM-disk source syntax is invalid.' }
+# The presence of R:\Temp folders does not make the volume safe for global
+# temporary storage. Check executable syntax, excluding comments and paths.
+$redirects = $ast.FindAll({
+    param($node)
+    if ($node -is [Management.Automation.Language.StringConstantExpressionAst]) {
+        return $node.Value -match '^(TEMP|TMP|HK(CU|LM):\\.*Environment)$'
+    }
+    if ($node -is [Management.Automation.Language.AssignmentStatementAst]) {
+        return $node.Left.Extent.Text -match '^\$env:(TEMP|TMP)$'
+    }
+    return $false
+}, $true)
+if ($redirects.Count) { throw 'RAM-disk setup must leave Windows TEMP and TMP unchanged.' }
 foreach ($name in @('Get-PreferredPowerShellExecutable', 'Ensure-ScheduledTasks')) {
     $definitions = @($ast.FindAll({
         param($node)

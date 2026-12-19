@@ -10,6 +10,22 @@ They use the absolute Windows PowerShell 5.1 path only when PowerShell 7 is
 absent. Existing tasks and deployed RAM-disk scripts require a separate,
 reviewed action update; running the installer also runs the storage payload.
 
+## Windows temporary storage
+
+Keep the user `TEMP` and `TMP` in the local profile's `AppData\Local\Temp`.
+Keep machine defaults at `%SystemRoot%\Temp`. On IMAC18 the ImDisk volume
+accepts file writes but fails DOS path resolution with Win32 error 1.
+This breaks tools that require a canonical path, including Node and Codex.
+Use R: only for explicit scratch storage and caches that work there.
+
+To migrate a previous installation, check the script used by each RAM-disk
+task. Remove the old TEMP/TMP writes from each deployed copy before restoring
+the four environment values. Preserve host-specific folders. Change only
+the previous R: defaults. Notify Windows of the environment change and start
+a fresh session. Check `[IO.Path]::GetTempPath()` and run
+`node -p "require('fs').realpathSync.native(require('os').tmpdir())"`.
+Both checks must resolve to the profile's temp directory.
+
 ## Map
 
 | Path | Scope |
@@ -29,5 +45,5 @@ Inspect a helper before execution. Several scripts change runner registration, b
 
 Run the syntax checker for each changed script, then run `git diff --check`. Do not execute synchronization, registration, or branch helpers as routine tests.
 Run `pwsh -NoProfile -File tests/Test-PowerShellSelection.ps1` and the same
-fixture with `powershell.exe`. These tests load only task helper definitions,
-replace task registration with fixtures, and never run RAM-disk setup.
+fixture with `powershell.exe`. These tests inspect the script for TEMP/TMP
+redirection, replace task registration with fixtures and never run RAM-disk setup.
