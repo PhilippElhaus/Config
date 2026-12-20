@@ -6,6 +6,13 @@ fi
 
 set -euo pipefail
 
+# The Windows owner supplies a short-lived Ops token over stdin only when GitHub
+# no longer has the registration. Do not load any Labs credentials in this mode.
+if [[ ${1:-} == --ops ]]; then
+	shift
+	exec /usr/local/bin/ops_listener.sh "$@"
+fi
+
 if (( $# > 1 )) || [[ "${1:-}" != '' && "${1:-}" != '--once' ]]; then
 	printf 'Usage: %s [--once]\n' "$0" >&2
 	exit 2

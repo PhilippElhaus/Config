@@ -27,6 +27,12 @@ Each runner directory must already exist and contain runner files (`config.cmd` 
   - Keeps the existing listener when it already serves the runner directory
   - Starts the runner with `svc.sh`, with `run.sh` as the fallback
 
+The optional `--ops` mode calls a separately installed `/usr/local/bin/ops_listener.sh`.
+It exits before the Labs credential lookup and reconciliation.
+The host owner supplies the runner name, mode, and private input.
+Do not pass a credential on the command line.
+The ordinary Labs command and `--once` still use the existing paths.
+
 ## Required PAT
 
 Fine-grained PAT for org `elhaus-labs` with:
@@ -53,6 +59,8 @@ Fine-grained PAT for org `elhaus-labs` with:
    - Windows task (On startup, user `SYSTEM`):
      - `powershell.exe -NoProfile -ExecutionPolicy Bypass -File C:\scripts\ensure-org-runners.ps1`
    - WSL task (On startup, under the Windows account that owns `Ubuntu-24.04`):
+     - Use the owner account even for a noninteractive boot. WSL distributions belong to that account.
+     - If the host has a combined launcher, keep it and let it run the command below.
      - `wsl.exe -d Ubuntu-24.04 -- /usr/local/bin/ensure-org-runners.sh`
      - Set the execution time limit to unlimited. The foreground command keeps
        WSL running after reconciliation. Set the multiple-instance policy to
