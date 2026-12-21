@@ -33,6 +33,17 @@ The host owner supplies the runner name, mode, and private input.
 Do not pass a credential on the command line.
 The ordinary Labs command and `--once` still use the existing paths.
 
+## Check the runner dispatch
+
+Keep the Windows and Linux paths listed above independent of Ops storage.
+Preserve the existing boot commands and the listener owner when checking
+the configuration. Verify the installed script against its source before
+replacing it. A storage change does not require a new runner registration.
+
+Run `pwsh -NoProfile -File tests/Test-RunnerDispatch.ps1` from the repository
+root. The test checks the Labs paths and confirms that `--ops` dispatch
+precedes Labs credential loading. It does not start either installer.
+
 ## Required PAT
 
 Fine-grained PAT for org `elhaus-labs` with:
