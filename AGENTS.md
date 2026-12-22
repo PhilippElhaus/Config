@@ -3,8 +3,17 @@
 ## Scope and precedence
 
 Read [README.md](README.md) before changing this repository. Apply the
-closest nested `AGENTS.md` when one exists. Work coordinated from `D:\`
-also follows `D:\AGENTS.md`.
+closest nested `AGENTS.md` when one exists.
+
+## Workspace integration
+
+This checkout supports standalone use. In a recognized workspace, apply
+each available `AGENTS.md` at the workspace root and container level.
+Consult the workspace `README.md` for ownership and dependencies if present.
+Resolve each file independently from the actual workspace.
+
+Keep local safeguards and validation in force. Continue independent work.
+Report unavailable checks. Missing files grant no authority.
 
 ## Working standard
 
@@ -31,9 +40,9 @@ also follows `D:\AGENTS.md`.
 - Keep secrets, keys, certificates, customer data, and runtime exports out of
   Git, output, logs, docs, fixtures, and process arguments.
 - Source work does not authorize other live or external actions.
-- For authorized LAN work, follow `D:\AGENTS.md`. Never open or expose
-  `D:\.env`. Materialize one exact item to a new restricted temporary path,
-  then remove it.
+- For authorized LAN work, use the approved credential helper. Never open
+  or expose a workstation bootstrap `.env` file. Materialize only the requested
+  item in a new restricted temporary file. Remove it immediately after use.
 - Never guess secret item names or recreate `.local-secrets/`.
 
 ## Validation
