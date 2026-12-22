@@ -1,5 +1,9 @@
 # Design
 
+## Video
+
+Use the [video guides](video/README.md) for commissioned edits, motion, captions, sound and approved brand references.
+
 ## Pages
 
 Page layout, content priority, and navigation.

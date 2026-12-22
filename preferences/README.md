@@ -15,6 +15,7 @@ that are easy to verify and reverse.
   - [Appearance](design/README.md#appearance)
   - [Data](design/README.md#data)
   - [Visuals](design/README.md#visuals)
+  - [Video](design/video/README.md)
 - [Operations](operations/README.md)
 - [Testing](testing/README.md)
   - [Suite](testing/README.md#suite)
