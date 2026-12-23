@@ -7,6 +7,33 @@
 - Keep dependencies on supported versions. Verify upgrades and preserve
   required checks when simplifying a pipeline.
 
+## Runner selection
+
+- Keep personal repositories and untrusted changes on isolated hosted
+  runners. Use an approved private runner for trusted organization work
+  only when the repository, event, ref, platform and available capacity
+  qualify. Keep each organization's access separate.
+- Select the runner before the job enters the queue. If eligibility or
+  capacity is unknown, use a hosted runner for equivalent checks. Hold
+  work that needs an unavailable device, identity or protected environment.
+- Keep independent check names, permissions and native platforms. Run
+  the complete suite on main. Keep release and publication gates separate.
+  Never repeat a publication to recover a delayed validation job.
+- Compare queue time, setup, transfers and execution. Keep compiler output
+  and coverage build directories off the WAN. Reuse verified downloads
+  within a trust boundary. A cache miss must permit a clean build.
+- Give each equivalent build or test one owner per platform. Check the
+  source, toolchain, flags, features and target before removing a duplicate.
+  Verify that a failure still blocks the workflow.
+
+## Local documentation
+
+Link the CI guide from the repository README. Describe triggers, runner
+eligibility, fallback, mandatory checks and how to run the full suite.
+Explain any reuse, invalidation, optional services and recovery. Include
+the commands, result location and rollback steps. Keep the guide usable
+without this workspace. Keep private details out of public repositories.
+
 ## New repositories
 
 Include a GitHub Actions workflow in the first commit of each new GitHub
