@@ -7,7 +7,10 @@
   and shared actions by the relevant section. Keep a single clear entry
   point for each filter or action.
 - Use a context menu for occasional actions on a row or item. Make the
-  action's scope clear. Ask for confirmation before permanent deletion.
+  action's scope clear.
+- Confirm permanent deletion and other critical actions. Prefer a
+  hold-to-confirm button over a separate dialog. Fill the button
+  progressively as I hold it. Cancel if I release early.
 - In an editor where I review several changes together, stage them in
   one draft. Make pending edits and removals visible. Provide one Save
   action to apply the draft and one Reset action to return to the last
