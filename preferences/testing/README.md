@@ -1,5 +1,9 @@
 # Testing
 
+Check that the changed behavior works in normal use. Run required checks
+and cover realistic risks. Skip extra tests or repeated verification
+when they would add no useful information.
+
 ## Suite
 
 What to test, how to organize the suite, and what fixtures to use.

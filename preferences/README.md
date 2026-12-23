@@ -2,9 +2,15 @@
 
 These are my defaults for code, testing, design, operations, and writing.
 Apply them within the project's established requirements and conventions.
+Finish the requested work quickly. Choose the simplest approach that
+works reliably. Keep tests and verification proportional to the risk.
+
 When several options meet the requirements, choose the one that gives a
 clear benefit with the least added cost and maintenance. Prefer changes
 that are easy to verify and reverse.
+
+Prefer the 24-hour clock for times in messages, documents, and interfaces
+(for example, `14:30`).
 
 - [Code](code/README.md)
   - [Source](code/README.md#source)
