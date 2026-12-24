@@ -17,7 +17,9 @@
   capacity is unknown, use a hosted runner for equivalent checks. Hold
   work that needs an unavailable device, identity or protected environment.
 - Keep independent check names, permissions and native platforms. Run
-  the complete suite on main. Keep release and publication gates separate.
+  the complete suite on main unless a project passes the
+  [qualification checks](../../testing/workflow/selection.md#qualified-main-pushes).
+  Keep release and publication gates separate.
   Never repeat a publication to recover a delayed validation job.
 - Compare queue time, setup, transfers and execution. Keep compiler output
   and coverage build directories off the WAN. Reuse verified downloads
@@ -25,6 +27,18 @@
 - Give each equivalent build or test one owner per platform. Check the
   source, toolchain, flags, features and target before removing a duplicate.
   Verify that a failure still blocks the workflow.
+
+## Capacity and recovery
+
+- Check eligibility per job. A free slot is an observation. A second
+  concurrent job needs a second free slot or an independent fallback.
+  Keep selector and recovery references pinned to the same reviewed revision.
+- Preserve user cancellations, failures, active jobs and completed work. Before
+  one hosted retry, verify a sustained unassigned stall, the complete
+  job list, attempt, cancellation owner and original revision. Stop on
+  uncertainty. Never replay a release, deployment or other side effect.
+- Apply the [cache rules](caches.md) and measure [optional lab work](labs.md)
+  before routing more work off the default path.
 
 ## Local documentation
 
